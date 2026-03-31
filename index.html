@@ -3,63 +3,82 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Solar Electrical Engineering Platform</title>
 
+<title>SolarOS - Electrical Platform</title>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <style>
 :root {
-    --bg:#0B0F14;
-    --card:#121821;
-    --accent:#00D1FF;
-    --green:#22C55E;
-    --orange:#F59E0B;
-    --red:#EF4444;
-    --text:#E5E7EB;
+--bg:#0B0F14;
+--card:#161F2B;
+--accent:#00D1FF;
+--text:#E5E7EB;
+--muted:#94A3B8;
 }
 
-body {
-    margin:0;
-    font-family:system-ui;
-    background:var(--bg);
-    color:var(--text);
+body {margin:0;font-family:system-ui;background:var(--bg);color:var(--text);}
+
+.app {display:flex;height:100vh;}
+
+.sidebar {
+width:220px;
+background:#121821;
+padding:20px;
+border-right:1px solid #1f2937;
 }
 
-.header {
-    padding:16px;
-    font-size:20px;
-    font-weight:600;
+.sidebar h2 {color:var(--accent);}
+
+.nav-item {
+padding:10px;margin:6px 0;border-radius:8px;
+cursor:pointer;color:var(--muted);
 }
+
+.nav-item.active {background:#00D1FF22;color:var(--accent);}
+
+.main {flex:1;padding:20px;overflow:auto;}
+
+.tab {display:none;}
+.tab.active {display:block;}
 
 .card {
-    background:var(--card);
-    margin:12px;
-    padding:16px;
-    border-radius:12px;
+background:var(--card);
+padding:16px;
+border-radius:12px;
+margin-bottom:16px;
+box-shadow:0 5px 20px rgba(0,0,0,0.5);
+}
+
+.grid {
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:16px;
 }
 
 input {
-    width:100%;
-    padding:10px;
-    margin:6px 0;
-    background:#0f141b;
-    border:none;
-    color:white;
+width:100%;
+padding:10px;
+margin:6px 0;
+background:#0f141b;
+border:none;
+color:white;
 }
 
 button {
-    width:100%;
-    padding:12px;
-    background:var(--accent);
-    border:none;
-    border-radius:8px;
-    font-weight:bold;
+width:100%;
+padding:12px;
+background:var(--accent);
+border:none;
+border-radius:8px;
+font-weight:bold;
 }
 
 .badge {
-    padding:5px 10px;
-    border-radius:20px;
-    font-size:12px;
+padding:5px 10px;
+border-radius:20px;
+font-size:12px;
 }
 
 .ok {background:#22C55E22;color:#22C55E;}
@@ -69,72 +88,105 @@ button {
 
 <body>
 
-<div class="header">⚡ Solar Electrical Platform</div>
+<div class="app">
+
+<div class="sidebar">
+<h2>⚡ SolarOS</h2>
+
+<div class="nav-item active" onclick="showTab('dashboard')">
+<i class="fa fa-chart-line"></i> Dashboard
+</div>
+
+<div class="nav-item" onclick="showTab('calc')">
+<i class="fa fa-bolt"></i> Calculations
+</div>
+
+<div class="nav-item" onclick="showTab('design')">
+<i class="fa fa-project-diagram"></i> Design
+</div>
+
+<div class="nav-item" onclick="showTab('protection')">
+<i class="fa fa-shield-alt"></i> Protection
+</div>
+
+<div class="nav-item" onclick="showTab('report')">
+<i class="fa fa-file"></i> Reports
+</div>
+
+</div>
+
+<div class="main">
+
+<div id="dashboard" class="tab active">
+<h2>System Overview</h2>
+<div class="grid">
+<div class="card" id="summary"></div>
+<div class="card" id="warnings"></div>
+</div>
+</div>
+
+<div id="calc" class="tab">
+<h2>Electrical Inputs</h2>
 
 <div class="card">
-
-<label>Voc</label>
-<input id="voc" value="49">
-
-<label>Isc</label>
-<input id="isc" value="13">
-
-<label>Vmp</label>
-<input id="vmp" value="41">
-
-<label>Temp (°C)</label>
-<input id="temp" value="-5">
-
-<label>Inverter Max V</label>
-<input id="invMax" value="1100">
+<input id="voc" placeholder="Voc" value="49">
+<input id="isc" placeholder="Isc" value="13">
+<input id="vmp" placeholder="Vmp" value="41">
+<input id="temp" placeholder="Temp" value="-5">
+<input id="invMax" placeholder="Inverter Max" value="1100">
 
 <button onclick="runApp()">Run Analysis</button>
-
 </div>
 
 <div class="card" id="output"></div>
-
-<div class="card">
-<h3>SLD</h3>
-<svg id="sld" width="100%" height="200"></svg>
 </div>
 
+<div id="design" class="tab">
+<h2>SLD</h2>
 <div class="card">
-<h3>TCC Curve</h3>
-<canvas id="tcc" width="300" height="200"></canvas>
+<svg id="sld" width="100%" height="300"></svg>
+</div>
 </div>
 
+<div id="protection" class="tab">
+<h2>TCC Curve</h2>
+<div class="card">
+<canvas id="tcc" width="400" height="300"></canvas>
+</div>
+</div>
+
+<div id="report" class="tab">
+<h2>Reports</h2>
 <div class="card">
 <button onclick="generatePDF()">Export PDF</button>
+</div>
+</div>
+
+</div>
 </div>
 
 <script>
 
+function showTab(id){
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+event.target.classList.add('active');
+}
+
 function runApp(){
 
 let system={
-    dc:{
-        voc:+voc.value,
-        isc:+isc.value,
-        vmp:+vmp.value,
-        temp:+temp.value
-    },
-    inverter:{
-        max:+invMax.value,
-        power:250
-    },
-    results:{},
-    warnings:[]
+dc:{voc:+voc.value,isc:+isc.value,vmp:+vmp.value,temp:+temp.value},
+inverter:{max:+invMax.value},
+results:{},warnings:[]
 };
 
-let vocCorr = system.dc.voc*(1+0.0028*(25-system.dc.temp));
+let vocCorr=system.dc.voc*(1+0.0028*(25-system.dc.temp));
 let maxModules=Math.floor(system.inverter.max/vocCorr);
 let current=system.dc.isc*1.25;
 
-system.results.dc={
-    voltage:maxModules*system.dc.vmp,
-    current
-};
+system.results.dc={voltage:maxModules*system.dc.vmp,current};
 
 let acCurrent=(250000)/(1.732*400);
 system.results.ac={current:acCurrent};
@@ -143,97 +195,72 @@ let isc=(500000)/(1.732*400*(5.75/100));
 system.results.fault={isc};
 
 system.results.cable={size:"10"};
-
-system.results.protection={
-    breaker:Math.ceil(acCurrent*1.25)
-};
+system.results.protection={breaker:Math.ceil(acCurrent*1.25)};
 
 if(vocCorr*maxModules>system.inverter.max){
-    system.warnings.push("Overvoltage risk");
+system.warnings.push("Overvoltage risk");
 }
 
-window.lastSystem=system;
-
 display(system);
-drawSLD(system);
+drawSLD();
 drawTCC(system);
+
+window.lastSystem=system;
 }
 
 function display(s){
 
-let html=`
-<b>DC Voltage:</b> ${s.results.dc.voltage.toFixed(0)} V<br>
-<b>AC Current:</b> ${s.results.ac.current.toFixed(1)} A<br>
-<b>Fault Current:</b> ${s.results.fault.isc.toFixed(0)} A<br>
-<b>Cable:</b> ${s.results.cable.size} mm²<br>
-<b>Breaker:</b> ${s.results.protection.breaker} A<br>
+document.getElementById("summary").innerHTML=`
+<h3>Status</h3>
+<div class="badge ${s.warnings.length?'warn':'ok'}">
+${s.warnings.length?'Issues Found':'System OK'}
+</div>
+<br>
+DC Voltage: ${s.results.dc.voltage.toFixed(0)} V<br>
+AC Current: ${s.results.ac.current.toFixed(1)} A
 `;
 
-if(s.warnings.length){
-    s.warnings.forEach(w=>{
-        html+=`<div class="badge warn">${w}</div>`;
-    });
-}else{
-    html+=`<div class="badge ok">System OK</div>`;
+document.getElementById("warnings").innerHTML=`
+<h3>Warnings</h3>
+${s.warnings.length?s.warnings.join("<br>"):"No issues"}
+`;
+
+document.getElementById("output").innerHTML=`
+Fault Current: ${s.results.fault.isc.toFixed(0)} A<br>
+Cable: ${s.results.cable.size} mm²<br>
+Breaker: ${s.results.protection.breaker} A
+`;
 }
 
-output.innerHTML=html;
-}
+function drawSLD(){
+document.getElementById("sld").innerHTML=`
+<rect x="10" y="100" width="80" height="40" fill="#1A2330"/>
+<text x="10" y="95">PV</text>
 
-function drawSLD(s){
+<rect x="150" y="100" width="80" height="40" fill="#1A2330"/>
+<text x="150" y="95">INV</text>
 
-let svg=document.getElementById("sld");
-
-svg.innerHTML=`
-<rect x="10" y="50" width="80" height="40" fill="#1A2330"/>
-<text x="10" y="45">PV</text>
-
-<rect x="120" y="50" width="80" height="40" fill="#1A2330"/>
-<text x="120" y="45">INV</text>
-
-<rect x="230" y="50" width="80" height="40" fill="#1A2330"/>
-<text x="230" y="45">AC</text>
-
-<line x1="90" y1="70" x2="120" y2="70" stroke="white"/>
-<line x1="200" y1="70" x2="230" y2="70" stroke="white"/>
+<line x1="90" y1="120" x2="150" y2="120" stroke="white"/>
 `;
 }
 
 function drawTCC(s){
+let ctx=document.getElementById("tcc").getContext("2d");
+ctx.clearRect(0,0,400,300);
 
-let c=document.getElementById("tcc");
-let ctx=c.getContext("2d");
-
-ctx.clearRect(0,0,300,200);
-
-ctx.strokeStyle="#00D1FF";
 ctx.beginPath();
-
 for(let i=1;i<1000;i*=1.2){
-    let t=i<100?10:i<500?1:0.05;
-    ctx.lineTo(Math.log(i)*30,200-Math.log(t)*30);
+let t=i<100?10:i<500?1:0.05;
+ctx.lineTo(Math.log(i)*40,300-Math.log(t)*40);
 }
-
 ctx.stroke();
-
-ctx.fillStyle="green";
-ctx.fillRect(Math.log(s.results.ac.current)*30,150,5,5);
-
-ctx.fillStyle="red";
-ctx.fillRect(Math.log(s.results.fault.isc)*30,50,5,5);
 }
 
 function generatePDF(){
-
 const {jsPDF}=window.jspdf;
 let doc=new jsPDF();
-
-doc.text("Solar Electrical Report",10,10);
-
+doc.text("Solar Report",10,10);
 doc.text(`DC Voltage: ${lastSystem.results.dc.voltage}`,10,20);
-doc.text(`AC Current: ${lastSystem.results.ac.current}`,10,30);
-doc.text(`Fault Current: ${lastSystem.results.fault.isc}`,10,40);
-
 doc.save("report.pdf");
 }
 
